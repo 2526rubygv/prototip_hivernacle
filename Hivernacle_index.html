@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototip — Hivernacle Intel·ligent</title>
+  <style>
+    :root {
+      --green-900: #1b3b1a;
+      --green-800: #2e5a27;
+      --green-700: #3b7232;
+      --green-100: #e7f3e5;
+      --green-50: #f4f9f3;
+      --bg: #f3f6f2;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8e2d6;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --info: #2563eb;
+      --info-bg: #eff6ff;
+      --offline: #64748b;
+      --offline-bg: #f1f5f9;
+      --shadow: 0 4px 14px rgba(27, 59, 26, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior de control del prototip */
+    .proto-bar {
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid var(--green-700);
+    }
+    .proto-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .proto-badge {
+      background: var(--green-700);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .proto-btn {
+      background: #374151;
+      color: #e5e7eb;
+      border: 1px solid #4b5563;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.15s;
+    }
+    .proto-btn:hover { background: #4b5563; }
+    .proto-btn.active {
+      background: var(--green-700);
+      border-color: #6ee7b7;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Botons i inputs generals */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--green-800); color: #fff; }
+    .btn-primary:hover { background: var(--green-900); }
+    .btn-outline { background: #fff; color: var(--green-800); border: 1px solid var(--green-800); }
+    .btn-outline:hover { background: var(--green-50); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--green-700);
+      border-color: transparent;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    /* Contenidor principal */
+    .main-container {
+      flex: 1;
+      padding: 20px;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hidden { display: none !important; }
+
+    /* PANTALLA 1: LOGIN WEB */
+    .login-wrap {
+      max-width: 440px;
+      margin: 30px auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .login-logo .icon-circle {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--green-100);
+      color: var(--green-800);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .login-logo h1 { font-size: 22px; color: var(--green-900); }
+    .login-logo p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .form-group { margin-bottom: 14px; }
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid;
+    }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .alert-info { background: var(--info-bg); color: var(--info); border-color: #bfdbfe; }
+    .demo-roles {
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px dashed var(--border);
+    }
+    .demo-roles p { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-align: center; }
+    .demo-roles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* LAYOUT WEB (DAW) */
+    .web-shell {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .web-header {
+      background: var(--green-900);
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .web-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      background: transparent;
+      color: #d1fae5;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-tab:hover { background: rgba(255,255,255,0.12); }
+    .nav-tab.active { background: #fff; color: var(--green-900); font-weight: 700; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      background: rgba(255,255,255,0.1);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .web-body { padding: 24px; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .section-head h2 { font-size: 20px; color: var(--green-900); }
+    .section-sub { font-size: 13px; color: var(--muted); }
+
+    /* KPI resum superior */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi-card span { font-size: 12px; color: var(--muted); display: block; }
+    .kpi-card strong { font-size: 22px; color: var(--green-900); }
+
+    /* TARGETES DE ZONA */
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .zone-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .zone-card.alert { border-color: #fca5a5; background: #fffafa; }
+    .zone-card.offline { border-color: #cbd5e1; background: #f8fafc; opacity: 0.92; }
+    .zone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .zone-title { font-size: 16px; font-weight: 700; color: var(--green-900); }
+    .zone-species { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--green-100); color: var(--green-800); }
+    .badge-alert { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .badge-offline { background: var(--offline-bg); color: var(--offline); border: 1px solid #cbd5e1; }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .metric-box {
+      background: var(--bg);
+      padding: 10px 6px;
+      border-radius: 8px;
+      border: 1px solid #e5ebe4;
+    }
+    .metric-box.bad { background: var(--danger-bg); border-color: #fecaca; color: var(--danger); }
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .metric-val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+
+    .actuators-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #eef2ed;
+    }
+    .act-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    .act-pill.on { background: #dbeafe; color: #1d4ed8; }
+    .act-pill.fan-on { background: #fef3c7; color: #b45309; }
+
+    .zone-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* HISTÒRIC I GRÀFIQUES */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      background: var(--green-50);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      align-items: end;
+    }
+    .chart-panel {
+      background: #141e18;
+      color: #e5e7eb;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .grafana-tag {
+      background: #f97316;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* TAULES */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #edf2ec; }
+    th { background: var(--green-50); color: var(--green-900); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* CONFIGURACIÓ */
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 780px) { .config-grid { grid-template-columns: 1fr; } }
+    .panel-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      background: #fff;
+    }
+    .panel-box h3 { font-size: 16px; color: var(--green-900); margin-bottom: 14px; }
+
+    /* VISTA APP MÒBIL (DAM) */
+    .mobile-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .phone-frame {
+      width: 375px;
+      max-width: 100%;
+      height: 700px;
+      background: #111827;
+      border-radius: 38px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-notch {
+      width: 130px;
+      height: 20px;
+      background: #111827;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 5;
+    }
+    .phone-screen {
+      flex: 1;
+      background: #f5f7f4;
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-statusbar {
+      background: var(--green-900);
+      color: #fff;
+      padding: 8px 16px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .phone-appbar {
+      background: var(--green-800);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .phone-appbar h3 { font-size: 15px; }
+    .phone-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .m-login-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      margin-top: 8px;
+    }
+    .push-banner {
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      border-left: 4px solid var(--danger);
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .push-banner strong { display: block; color: #fca5a5; margin-bottom: 2px; }
+    .m-zone-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .m-zone-item:hover { border-color: var(--green-700); }
+    .m-zone-item.alert { border-left: 4px solid var(--danger); }
+    .m-zone-item.offline { border-left: 4px solid var(--offline); }
+    .m-zone-item.ok { border-left: 4px solid var(--green-700); }
+    .phone-tabbar {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 0;
+      font-size: 11px;
+      text-align: center;
+    }
+    .phone-tab {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .phone-tab.active { color: var(--green-800); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+    .modal-card h3 { color: var(--green-900); margin-bottom: 10px; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      z-index: 300;
+      border-left: 4px solid #34d399;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE CONTROL DEL PROTOTIP -->
+  <div class="proto-bar">
+    <div class="proto-bar-group">
+      <span class="proto-badge">PROTOTIP ACTIVITAT 4</span>
+      <span>Hivernacle Intel·ligent</span>
+    </div>
+    <div class="proto-bar-group">
+      <button class="proto-btn active" id="mode-web-btn" onclick="switchPlatform('web')">💻 Web (DAW)</button>
+      <button class="proto-btn" id="mode-mobile-btn" onclick="switchPlatform('mobile')">📱 App Mòbil (DAM)</button>
+      <span style="color:#9ca3af">|</span>
+      <span>Usuari actiu:</span>
+      <select id="user-switcher" style="width:auto; padding:4px 8px; font-size:12px;" onchange="switchUserFromBar(this.value)"></select>
+    </div>
+  </div>
+
+  <div class="main-container">
+
+    <!-- ========================================================= -->
+    <!-- PANTALLA 1: INICI DE SESSIÓ WEB (HU-01)                    -->
+    <!-- ========================================================= -->
+    <div id="screen-login" class="login-wrap">
+      <div class="login-logo">
+        <div class="icon-circle">🌱</div>
+        <h1>Hivernacle Intel·ligent</h1>
+        <p>Institut de Jardineria i Floristeria · Accés Web</p>
+      </div>
+
+      <div id="login-error" class="alert-box alert-danger hidden"></div>
+
+      <div class="form-group">
+        <label for="login-email">Correu electrònic</label>
+        <input type="email" id="login-email" placeholder="nom@institut.cat" value="marta.vila@institut.cat" />
+      </div>
+      <div class="form-group">
+        <label for="login-pass">Contrasenya</label>
+        <input type="password" id="login-pass" placeholder="••••••••" value="123456" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="attemptLogin('web')">Iniciar sessió</button>
+      <p style="font-size:11px; color:var(--muted); margin-top:8px; text-align:center;">
+        Seguretat: contrasenya xifrada (bcrypt/argon2) · Bloqueig de 15 min després de 5 intents fallits.
+      </p>
+
+      <div class="demo-roles">
+        <p>Accés ràpid de demostració:</p>
+        <div class="demo-roles-grid">
+          <button class="btn btn-outline btn-sm" onclick="quickLoginByRole('Administrador', 'web')">Admin</button>
+          <button class="btn btn-outline btn-sm" onclick="quickLoginByRole('Professor', 'web')">Professor</button>
+          <button class="btn btn-outline btn-sm" onclick="quickLoginByRole('Alumne', 'web')">Alumne</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- CONTENIDOR WEB (DAW): PANTALLES 2, 3, 4, 5                -->
+    <!-- ========================================================= -->
+    <div id="web-shell" class="web-shell hidden">
+      <header class="web-header">
+        <div class="brand">
+          <span>🌿</span>
+          <span>Hivernacle Intel·ligent</span>
+        </div>
+
+        <nav class="web-nav">
+          <button class="nav-tab active" data-tab="realtime" onclick="showWebTab('realtime')">Temps real</button>
+          <button class="nav-tab" data-tab="history" onclick="showWebTab('history')">Històric i gràfiques</button>
+          <button class="nav-tab" data-tab="config" onclick="showWebTab('config')">Configuració</button>
+          <button class="nav-tab" data-tab="admin" onclick="showWebTab('admin')">Usuaris i alertes</button>
+        </nav>
+
+        <div class="user-pill">
+          <span id="web-user-label">Marta Vila (Administrador)</span>
+          <button class="btn btn-sm" style="background:#ef4444; color:#fff; padding:4px 8px;" onclick="logoutWeb()">Sortir</button>
+        </div>
+      </header>
+
+      <div class="web-body">
+
+        <!-- PANTALLA 2: MONITORITZACIÓ EN TEMPS REAL (HU-03, HU-07, HU-08, HU-09) -->
+        <section id="tab-realtime">
+          <div class="section-head">
+            <div>
+              <h2>Monitorització en temps real (6 zones)</h2>
+              <p class="section-sub">Dades rebudes per MQTT/TLS cada 30 s · Retard màxim &lt; 5 s · Control autònom a cada ESP32</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="simulateTick()">🔄 Simular nova lectura (30s)</button>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <span>Zones operatives</span>
+              <strong id="kpi-online">5 / 6</strong>
+            </div>
+            <div class="kpi-card">
+              <span>Alertes actives</span>
+              <strong id="kpi-alerts" style="color:var(--danger)">1 alerta</strong>
+            </div>
+            <div class="kpi-card">
+              <span>Reg actiu ara</span>
+              <strong id="kpi-watering">1 zona</strong>
+            </div>
+            <div class="kpi-card">
+              <span>Estat del servidor (VPS UE)</span>
+              <strong style="color:var(--green-800)">En línia (99,4%)</strong>
+            </div>
+          </div>
+
+          <div id="zones-grid" class="zones-grid"></div>
+        </section>
+
+        <!-- PANTALLA 3: HISTÒRIC I GRÀFIQUES (HU-04, HU-06) -->
+        <section id="tab-history" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2>Històric i gràfiques ambientals</h2>
+              <p class="section-sub">Consulta de fins a 2 anys a TimescaleDB · Visualització integrada amb Grafana</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="exportMock('CSV')">⬇ Exportar CSV</button>
+              <button class="btn btn-outline btn-sm" onclick="exportMock('PDF')">📄 Exportar PDF</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div>
+              <label>Zona</label>
+              <select id="hist-zone" onchange="renderChart()">
+                <option value="1">Zona 1 — Enciams</option>
+                <option value="2" selected>Zona 2 — Tomaqueres</option>
+                <option value="3">Zona 3 — Plantes aromàtiques</option>
+                <option value="4">Zona 4 — Rosers</option>
+              </select>
+            </div>
+            <div>
+              <label>Sensor</label>
+              <select id="hist-sensor" onchange="renderChart()">
+                <option value="soil">Humitat del sòl (%)</option>
+                <option value="temp">Temperatura aire (°C)</option>
+                <option value="air">Humitat aire (%)</option>
+              </select>
+            </div>
+            <div>
+              <label>Des de</label>
+              <input type="date" value="2026-11-01" />
+            </div>
+            <div>
+              <label>Fins a</label>
+              <input type="date" value="2026-11-11" />
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-header">
+              <div>
+                <span class="grafana-tag">GRAFANA</span>
+                <strong id="chart-title" style="margin-left:8px;">Zona 2 (Tomaqueres) — Humitat del sòl (%)</strong>
+              </div>
+              <span style="font-size:12px; color:#9ca3af;">Franja verda = rang òptim configurat</span>
+            </div>
+            <svg id="history-svg" viewBox="0 0 800 240" style="width:100%; height:auto; display:block;"></svg>
+          </div>
+
+          <h3 style="font-size:16px; color:var(--green-900); margin-bottom:10px;">Registre recent d'accions d'actuadors</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data i hora (UTC)</th>
+                  <th>Zona</th>
+                  <th>Actuador</th>
+                  <th>Acció</th>
+                  <th>Origen</th>
+                  <th>Usuari</th>
+                </tr>
+              </thead>
+              <tbody id="actions-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANTALLA 4: CONFIGURACIÓ PER ESPÈCIE I ZONA (HU-11, HU-12) -->
+        <section id="tab-config" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2>Configuració de llindars per espècie i zona</h2>
+              <p class="section-sub">Els valors validats s'envien per MQTT a l'ESP32 i es guarden en memòria no volàtil</p>
+            </div>
+          </div>
+
+          <div id="config-role-notice" class="alert-box alert-danger hidden">
+            Només el professorat o l'administrador poden modificar els llindars de les zones (rol actual: Alumne).
+          </div>
+
+          <div class="config-grid">
+            <div class="panel-box">
+              <h3>Paràmetres de reg i ventilació</h3>
+              <div class="form-group">
+                <label>Selecciona zona</label>
+                <select id="cfg-zone" onchange="loadZoneConfig(this.value)"></select>
+              </div>
+              <div class="form-group">
+                <label>Espècie assignada</label>
+                <input type="text" id="cfg-species" />
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label>Humitat sòl mínima (%)</label>
+                  <input type="number" id="cfg-min-soil" min="5" max="90" />
+                </div>
+                <div class="form-group">
+                  <label>Humitat sòl màxima (%)</label>
+                  <input type="number" id="cfg-max-soil" min="10" max="95" />
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label>Temp. màxima ventilació (°C)</label>
+                  <input type="number" id="cfg-max-temp" min="15" max="45" />
+                </div>
+                <div class="form-group">
+                  <label>Marge histèresi (°C)</label>
+                  <input type="number" id="cfg-hyst" min="1" max="5" value="2" />
+                </div>
+              </div>
+              <div id="cfg-error" class="alert-box alert-danger hidden"></div>
+              <button class="btn btn-primary" id="cfg-save-btn" onclick="saveZoneConfig()">Desar i enviar a l'ESP32</button>
+            </div>
+
+            <div class="panel-box">
+              <h3>Estat de sincronització OT (ESP32)</h3>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+                Comprovació de regles locals emmagatzemades a la memòria flash dels dispositius:
+              </p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Dispositiu</th>
+                      <th>Zona</th>
+                      <th>Últim batec</th>
+                      <th>Regles locals</th>
+                    </tr>
+                  </thead>
+                  <tbody id="esp-sync-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANTALLA 5: GESTIÓ D'USUARIS I ALERTES (HU-02, HU-13) -->
+        <section id="tab-admin" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2>Alertes i gestió d'usuaris</h2>
+              <p class="section-sub">Notificacions SMTP automàtiques i control d'accés basat en rols (RGPD / LOPDGDD)</p>
+            </div>
+          </div>
+
+          <h3 style="font-size:16px; color:var(--green-900); margin-bottom:10px;">Alertes recents del sistema</h3>
+          <div class="table-wrap" style="margin-bottom:24px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Inici</th>
+                  <th>Zona</th>
+                  <th>Tipus d'incidència</th>
+                  <th>Missatge</th>
+                  <th>Correu SMTP</th>
+                  <th>Estat</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="section-head" style="margin-bottom:10px;">
+            <h3 style="font-size:16px; color:var(--green-900);">Usuaris i rols del centre</h3>
+            <button class="btn btn-primary btn-sm" id="add-user-btn" onclick="openUserModal()">+ Afegir usuari</button>
+          </div>
+          <div id="admin-role-notice" class="alert-box alert-info hidden">
+            Estàs visualitzant en mode lectura. Només el rol <strong>Administrador</strong> pot crear, modificar o eliminar usuaris (403 Forbidden en API).
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Correu electrònic</th>
+                  <th>Rol</th>
+                  <th>Estat</th>
+                  <th>Accions (RGPD)</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- BLOC APP MÒBIL (DAM): LOGIN + PANTALLES 6 i 7            -->
+    <!-- ========================================================= -->
+    <div id="mobile-shell" class="mobile-stage hidden">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-statusbar">
+            <span>09:42</span>
+            <span>📶 5G · 🔋 88%</span>
+          </div>
+
+          <div class="phone-appbar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button id="m-back-btn" class="hidden" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;" onclick="showMobileScreen('list')">←</button>
+              <h3 id="m-title">Hivernacle App</h3>
+            </div>
+            <div id="m-header-right" style="display:flex; align-items:center; gap:6px;">
+              <span id="m-user-badge" style="font-size:11px; background:rgba(255,255,255,0.2); padding:2px 7px; border-radius:999px;"></span>
+              <button id="m-logout-btn" class="hidden" style="background:#ef4444; color:#fff; border:none; font-size:10px; padding:3px 7px; border-radius:6px; cursor:pointer; font-weight:600;" onclick="logoutMobile()">Sortir</button>
+            </div>
+          </div>
+
+          <!-- PANTALLA MÒBIL 0: INICI DE SESSIÓ APP (HU-01 / HU-14) -->
+          <div id="m-screen-login" class="phone-content">
+            <div class="m-login-box">
+              <div style="text-align:center; margin-bottom:14px;">
+                <div style="font-size:32px; margin-bottom:4px;">🌱</div>
+                <h4 style="color:var(--green-900); font-size:17px;">Accés App Mòbil</h4>
+                <p style="font-size:11px; color:var(--muted);">Consulta zones i activa reg des de l'hivernacle</p>
+              </div>
+
+              <div id="m-login-error" class="alert-box alert-danger hidden" style="font-size:12px; padding:8px;"></div>
+
+              <div class="form-group">
+                <label style="font-size:12px;">Correu electrònic</label>
+                <input type="email" id="m-login-email" value="pere.soler@institut.cat" style="font-size:13px; padding:8px;" />
+              </div>
+              <div class="form-group">
+                <label style="font-size:12px;">Contrasenya</label>
+                <input type="password" id="m-login-pass" value="123456" style="font-size:13px; padding:8px;" />
+              </div>
+              <button class="btn btn-primary" style="width:100%; font-size:13px;" onclick="attemptLogin('mobile')">Entrar a l'App</button>
+
+              <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+                <p style="font-size:11px; color:var(--muted); text-align:center; margin-bottom:8px;">Accés ràpid:</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px;">
+                  <button class="btn btn-outline btn-sm" style="font-size:11px; padding:5px;" onclick="quickLoginByRole('Administrador', 'mobile')">Admin</button>
+                  <button class="btn btn-outline btn-sm" style="font-size:11px; padding:5px;" onclick="quickLoginByRole('Professor', 'mobile')">Professor</button>
+                  <button class="btn btn-outline btn-sm" style="font-size:11px; padding:5px;" onclick="quickLoginByRole('Alumne', 'mobile')">Alumne</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANTALLA MÒBIL 6: LLISTA DE ZONES I PUSH (HU-05, HU-14) -->
+          <div id="m-screen-list" class="phone-content hidden">
+            <div class="push-banner" onclick="openMobileZone(2)">
+              <strong>🔔 Notificació Push (Firebase) · ara</strong>
+              Zona 2 (Tomaqueres): Humitat del sòl baixa (28 %). Toca per revisar o regar.
+            </div>
+
+            <div style="font-size:12px; color:var(--muted); display:flex; justify-content:space-between; padding:0 2px;">
+              <span>Estat de les 6 zones</span>
+              <span>Actualitzat fa 5 s</span>
+            </div>
+
+            <div id="m-zones-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <!-- PANTALLA MÒBIL 7: DETALL DE ZONA I REG MANUAL MÒBIL (HU-10) -->
+          <div id="m-screen-detail" class="phone-content hidden"></div>
+
+          <div id="m-tabbar" class="phone-tabbar hidden">
+            <button class="phone-tab active" onclick="showMobileScreen('list')">🌿 Zones</button>
+            <button class="phone-tab" onclick="showToast('Notificacions push activades per a aquest dispositiu')">🔔 Alertes</button>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--muted);">
+        Prototip App Mòbil (DAM) · Autenticació JWT compartida amb FastAPI i registre de token Push (Firebase).
+      </p>
+    </div>
+
+  </div>
+
+  <!-- MODAL DE REG MANUAL (WEB I MÒBIL) -->
+  <div id="water-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>💧 Activar reg manual</h3>
+      <p id="water-modal-desc" style="font-size:13px; color:var(--muted); margin-bottom:14px;"></p>
+      <div class="form-group">
+        <label>Durada del reg (minuts)</label>
+        <input type="number" id="water-duration" value="5" min="1" max="30" />
+      </div>
+      <div style="font-size:12px; color:var(--warn); background:var(--warn-bg); padding:8px 10px; border-radius:8px;">
+        L'ordre s'enviarà per FastAPI ➔ MQTT/TLS ➔ ESP32 i quedarà registrada a <code>ACCION_ACTUADOR</code>.
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('water-modal')">Cancel·lar</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmManualWatering()">Confirmar i regar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CREAR / EDITAR USUARI (HU-02) -->
+  <div id="user-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="user-modal-title">👤 Nou usuari</h3>
+      <input type="hidden" id="edit-user-id" />
+      <div class="form-group">
+        <label>Nom complet</label>
+        <input type="text" id="new-user-name" placeholder="Ex: Joan Puig" />
+      </div>
+      <div class="form-group">
+        <label>Correu electrònic</label>
+        <input type="email" id="new-user-email" placeholder="joan.puig@institut.cat" />
+      </div>
+      <div class="form-group">
+        <label>Rol</label>
+        <select id="new-user-role">
+          <option value="Alumne">Alumne</option>
+          <option value="Professor">Professor</option>
+          <option value="Administrador">Administrador</option>
+        </select>
+      </div>
+      <div id="new-user-error" class="alert-box alert-danger hidden"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('user-modal')">Cancel·lar</button>
+        <button class="btn btn-primary btn-sm" id="user-modal-submit" onclick="saveUser()">Crear usuari</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ESTAT SIMULAT DEL SISTEMA
+    let state = {
+      webLoggedIn: false,
+      mobileLoggedIn: false,
+      platform: 'web', // 'web' | 'mobile'
+      currentUserId: 1,
+      failedAttempts: 0,
+      locked: false,
+      selectedMobileZoneId: 2,
+      wateringTargetZoneId: null,
+      zones: [
+        { id: 1, name: 'Zona 1', species: 'Enciams (Lactuca sativa)', soil: 62, temp: 22.4, air: 65, minSoil: 45, maxSoil: 75, maxTemp: 28, valve: false, fan: false, online: true, lastSeen: 'fa 12 s' },
+        { id: 2, name: 'Zona 2', species: 'Tomaqueres (Solanum lycopersicum)', soil: 28, temp: 26.8, air: 54, minSoil: 40, maxSoil: 70, maxTemp: 30, valve: true, fan: false, online: true, lastSeen: 'fa 8 s', origin: 'Automàtic' },
+        { id: 3, name: 'Zona 3', species: 'Plantes aromàtiques (Alfàbrega i romaní)', soil: 51, temp: 31.2, air: 48, minSoil: 35, maxSoil: 65, maxTemp: 29, valve: false, fan: true, online: true, lastSeen: 'fa 19 s' },
+        { id: 4, name: 'Zona 4', species: 'Rosers (Rosa spp.)', soil: 58, temp: 24.1, air: 60, minSoil: 40, maxSoil: 70, maxTemp: 30, valve: false, fan: false, online: true, lastSeen: 'fa 5 s' },
+        { id: 5, name: 'Zona 5', species: 'Planter de temporada', soil: 64, temp: 23.0, air: 68, minSoil: 50, maxSoil: 80, maxTemp: 27, valve: false, fan: false, online: false, lastSeen: 'fa 4 min' },
+        { id: 6, name: 'Zona 6', species: 'Cactus i suculentes', soil: 24, temp: 27.5, air: 38, minSoil: 15, maxSoil: 35, maxTemp: 35, valve: false, fan: false, online: true, lastSeen: 'fa 15 s' }
+      ],
+      actions: [
+        { ts: '2026-11-11 09:38:10', zone: 'Zona 2 — Tomaqueres', actuator: 'Electrovàlvula', action: 'ON', origin: 'Automàtic', user: 'ESP32-Z02' },
+        { ts: '2026-11-11 09:20:02', zone: 'Zona 3 — Aromàtiques', actuator: 'Ventilador', action: 'ON', origin: 'Automàtic', user: 'ESP32-Z03' },
+        { ts: '2026-11-11 08:45:19', zone: 'Zona 1 — Enciams', actuator: 'Electrovàlvula', action: 'OFF', origin: 'Manual', user: 'Pere Soler (Professor)' }
+      ],
+      alerts: [
+        { ts: '2026-11-11 09:38', zone: 'Zona 2', type: 'Fora de rang', msg: 'Humitat del sòl al 28 % (< 40 %)', smtp: 'Enviat', status: 'Activa' },
+        { ts: '2026-11-11 09:37', zone: 'Zona 5', type: 'Sense comunicació', msg: 'ESP32-Z05 sense dades > 2 min', smtp: 'Enviat', status: 'Activa' },
+        { ts: '2026-11-10 16:10', zone: 'Zona 3', type: 'Fora de rang', msg: 'Temperatura 31,5 °C (> 29 °C)', smtp: 'Enviat', status: 'Resolta' }
+      ],
+      users: [
+        { id: 1, name: 'Marta Vila', email: 'marta.vila@institut.cat', role: 'Administrador', active: true },
+        { id: 2, name: 'Pere Soler', email: 'pere.soler@institut.cat', role: 'Professor', active: true },
+        { id: 3, name: 'Laia Torres', email: 'laia.torres@institut.cat', role: 'Alumne', active: true },
+        { id: 4, name: 'Marc Roca', email: 'marc.roca@institut.cat', role: 'Alumne', active: true }
+      ]
+    };
+
+    function getActiveUser() {
+      return state.users.find(u => u.id === state.currentUserId) || state.users[0];
+    }
+
+    function canWater() {
+      const r = getActiveUser().role;
+      return r === 'Administrador' || r === 'Professor';
+    }
+
+    // LOGIN (WEB I MÒBIL)
+    function attemptLogin(target) {
+      const emailId = target === 'web' ? 'login-email' : 'm-login-email';
+      const passId = target === 'web' ? 'login-pass' : 'm-login-pass';
+      const errId = target === 'web' ? 'login-error' : 'm-login-error';
+
+      const email = document.getElementById(emailId).value.trim().toLowerCase();
+      const pass = document.getElementById(passId).value;
+      const errBox = document.getElementById(errId);
+
+      if (state.locked) {
+        errBox.textContent = 'Compte bloquejat durant 15 minuts per 5 intents fallits.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const foundUser = state.users.find(u => u.email.toLowerCase() === email);
+
+      if (!foundUser || pass.length < 4) {
+        state.failedAttempts++;
+        if (state.failedAttempts >= 5) {
+          state.locked = true;
+          errBox.textContent = 'Has superat 5 intents fallits. Compte bloquejat durant 15 minuts.';
+        } else if (!foundUser) {
+          errBox.textContent = `Aquest correu no existeix o credencials incorrectes (${state.failedAttempts}/5).`;
+        } else {
+          errBox.textContent = `Contrasenya incorrecta (${state.failedAttempts}/5).`;
+        }
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      state.failedAttempts = 0;
+      state.currentUserId = foundUser.id;
+      completeLogin(target, foundUser);
+    }
+
+    function quickLoginByRole(role, target) {
+      const foundUser = state.users.find(u => u.role === role) || state.users[0];
+      state.currentUserId = foundUser.id;
+      document.getElementById(target === 'web' ? 'login-error' : 'm-login-error').classList.add('hidden');
+      completeLogin(target, foundUser);
+    }
+
+    function completeLogin(target, user) {
+      if (target === 'web') {
+        state.webLoggedIn = true;
+        document.getElementById('screen-login').classList.add('hidden');
+        document.getElementById('web-shell').classList.remove('hidden');
+      } else {
+        state.mobileLoggedIn = true;
+        showMobileScreen('list');
+        showToast(`Sessió mòbil iniciada (${user.name}) · Token Push registrat`);
+      }
+      renderAll();
+    }
+
+    function logoutWeb() {
+      state.webLoggedIn = false;
+      document.getElementById('web-shell').classList.add('hidden');
+      document.getElementById('screen-login').classList.remove('hidden');
+    }
+
+    function logoutMobile() {
+      state.mobileLoggedIn = false;
+      showMobileScreen('login');
+      renderAll();
+    }
+
+    function switchPlatform(platform) {
+      state.platform = platform;
+      document.getElementById('mode-web-btn').classList.toggle('active', platform === 'web');
+      document.getElementById('mode-mobile-btn').classList.toggle('active', platform === 'mobile');
+
+      if (platform === 'web') {
+        document.getElementById('mobile-shell').classList.add('hidden');
+        if (state.webLoggedIn) {
+          document.getElementById('screen-login').classList.add('hidden');
+          document.getElementById('web-shell').classList.remove('hidden');
+        } else {
+          document.getElementById('web-shell').classList.add('hidden');
+          document.getElementById('screen-login').classList.remove('hidden');
+        }
+      } else {
+        document.getElementById('screen-login').classList.add('hidden');
+        document.getElementById('web-shell').classList.add('hidden');
+        document.getElementById('mobile-shell').classList.remove('hidden');
+        showMobileScreen(state.mobileLoggedIn ? 'list' : 'login');
+      }
+      renderAll();
+    }
+
+    function switchUserFromBar(userId) {
+      state.currentUserId = parseInt(userId, 10);
+      const u = getActiveUser();
+      if (state.platform === 'web' && !state.webLoggedIn) {
+        completeLogin('web', u);
+      } else if (state.platform === 'mobile' && !state.mobileLoggedIn) {
+        completeLogin('mobile', u);
+      } else {
+        renderAll();
+      }
+      showToast(`Usuari actiu: ${u.name} (${u.role})`);
+    }
+
+    function showWebTab(tab) {
+      ['realtime', 'history', 'config', 'admin'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      if (tab === 'history') renderChart();
+    }
+
+    // RENDERITZACIÓ GLOBAL
+    function renderAll() {
+      const user = getActiveUser();
+
+      const barSelect = document.getElementById('user-switcher');
+      barSelect.innerHTML = state.users.map(u =>
+        `<option value="${u.id}">${u.name} (${u.role})</option>`
+      ).join('');
+      barSelect.value = user.id;
+
+      document.getElementById('web-user-label').textContent = `${user.name} (${user.role})`;
+      document.getElementById('m-user-badge').textContent = state.mobileLoggedIn ? `${user.name.split(' ')[0]} · ${user.role}` : 'Sense sessió';
+      document.getElementById('m-logout-btn').classList.toggle('hidden', !state.mobileLoggedIn);
+      document.getElementById('m-tabbar').classList.toggle('hidden', !state.mobileLoggedIn);
+
+      renderZones();
+      renderActionsTable();
+      renderConfigSelect();
+      renderAlertsAndUsers();
+      renderMobileList();
+      if (state.mobileLoggedIn && !document.getElementById('m-screen-detail').classList.contains('hidden')) {
+        renderMobileDetail(state.selectedMobileZoneId);
+      }
+    }
+
+    function renderZones() {
+      const grid = document.getElementById('zones-grid');
+      let onlineCount = 0, alertCount = 0, wateringCount = 0;
+
+      grid.innerHTML = state.zones.map(z => {
+        if (z.online) onlineCount++;
+        const soilBad = z.soil < z.minSoil || z.soil > z.maxSoil;
+        const tempBad = z.temp > z.maxTemp;
+        if (!z.online || soilBad) alertCount++;
+        if (z.valve) wateringCount++;
+
+        let statusBadge = '<span class="badge badge-ok">Òptim</span>';
+        let cardClass = 'zone-card';
+        if (!z.online) {
+          statusBadge = `<span class="badge badge-offline">Sense dades (${z.lastSeen})</span>`;
+          cardClass += ' offline';
+        } else if (soilBad) {
+          statusBadge = '<span class="badge badge-alert">Humitat fora de rang</span>';
+          cardClass += ' alert';
+        } else if (tempBad) {
+          statusBadge = '<span class="badge badge-warn">Temp. elevada</span>';
+        }
+
+        return `
+          <div class="${cardClass}">
+            <div class="zone-top">
+              <div>
+                <div class="zone-title">${z.name}</div>
+                <div class="zone-species">${z.species}</div>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-box ${soilBad && z.online ? 'bad' : ''}">
+                <div class="metric-label">Humitat sòl</div>
+                <div class="metric-val">${z.online ? z.soil + ' %' : '--'}</div>
+              </div>
+              <div class="metric-box ${tempBad && z.online ? 'bad' : ''}">
+                <div class="metric-label">Temp. aire</div>
+                <div class="metric-val">${z.online ? z.temp.toFixed(1) + ' °C' : '--'}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Humitat aire</div>
+                <div class="metric-val">${z.online ? z.air + ' %' : '--'}</div>
+              </div>
+            </div>
+
+            <div class="actuators-row">
+              <span class="act-pill ${z.valve ? 'on' : ''}">
+                💧 Reg: ${z.valve ? 'ON (' + (z.origin || 'Auto') + ')' : 'OFF'}
+              </span>
+              <span class="act-pill ${z.fan ? 'fan-on' : ''}">
+                🌀 Ventilació: ${z.fan ? 'ON' : 'OFF'}
+              </span>
+            </div>
+
+            <div class="zone-actions">
+              <span style="font-size:11px; color:var(--muted);">Llindar sòl: ${z.minSoil}–${z.maxSoil} %</span>
+              ${canWater()
+                ? `<button class="btn ${z.valve ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="openWaterModal(${z.id})">
+                     ${z.valve ? 'Aturar / Ajustar reg' : '💧 Reg manual'}
+                   </button>`
+                : `<span style="font-size:11px; color:var(--muted);">Només lectura (Alumne)</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('kpi-online').textContent = `${onlineCount} / ${state.zones.length}`;
+      document.getElementById('kpi-alerts').textContent = `${alertCount} ${alertCount === 1 ? 'alerta' : 'alertes'}`;
+      document.getElementById('kpi-watering').textContent = `${wateringCount} ${wateringCount === 1 ? 'zona' : 'zones'}`;
+    }
+
+    function simulateTick() {
+      state.zones.forEach(z => {
+        if (!z.online) return;
+        if (z.valve) z.soil = Math.min(z.maxSoil, z.soil + 4);
+        else z.soil = Math.max(18, z.soil - 1);
+        z.temp = +(z.temp + (Math.random() * 0.6 - 0.3)).toFixed(1);
+        z.fan = z.temp > z.maxTemp;
+      });
+      renderAll();
+      showToast('Noves lectures rebudes via MQTT/TLS');
+    }
+
+    // REG MANUAL
+    function openWaterModal(zoneId) {
+      const z = state.zones.find(x => x.id === zoneId);
+      if (!z.online) {
+        showToast('Error: ESP32 desconnectat. No es pot enviar l\'ordre.', true);
+        return;
+      }
+      state.wateringTargetZoneId = zoneId;
+      document.getElementById('water-modal-desc').textContent = `Zona seleccionada: ${z.name} (${z.species}). Humitat actual: ${z.soil} %.`;
+      document.getElementById('water-modal').classList.remove('hidden');
+    }
+
+    function confirmManualWatering() {
+      const mins = parseInt(document.getElementById('water-duration').value || '5', 10);
+      const z = state.zones.find(x => x.id === state.wateringTargetZoneId);
+      const user = getActiveUser();
+      z.valve = !z.valve;
+      z.origin = 'Manual';
+      state.actions.unshift({
+        ts: '2026-11-11 09:43:00',
+        zone: `${z.name} — ${z.species.split(' ')[0]}`,
+        actuator: 'Electrovàlvula',
+        action: z.valve ? `ON (${mins} min)` : 'OFF',
+        origin: 'Manual',
+        user: `${user.name} (${user.role})`
+      });
+      closeModal('water-modal');
+      renderAll();
+      showToast(z.valve ? `Reg manual activat a ${z.name} (${mins} min)` : `Reg aturat a ${z.name}`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // GRÀFIQUES ESTIL GRAFANA (SVG)
+    function renderChart() {
+      const zId = parseInt(document.getElementById('hist-zone').value, 10);
+      const sensor = document.getElementById('hist-sensor').value;
+      const z = state.zones.find(x => x.id === zId);
+      const svg = document.getElementById('history-svg');
+
+      const labelMap = { soil: 'Humitat del sòl (%)', temp: 'Temperatura aire (°C)', air: 'Humitat aire (%)' };
+      document.getElementById('chart-title').textContent = `${z.name} (${z.species.split(' ')[0]}) — ${labelMap[sensor]}`;
+
+      const pts = sensor === 'soil'
+        ? [52, 49, 46, 42, 38, 34, 29, 28, 36, 48, 55, 53]
+        : sensor === 'temp'
+        ? [19, 20, 22, 25, 28, 31, 30, 27, 25, 23, 21, 20]
+        : [68, 65, 62, 58, 52, 48, 50, 55, 59, 63, 66, 67];
+
+      const maxVal = sensor === 'temp' ? 40 : 100;
+      const bandTop = sensor === 'soil' ? 240 - (z.maxSoil / maxVal) * 200 - 20 : 75;
+      const bandBot = sensor === 'soil' ? 240 - (z.minSoil / maxVal) * 200 - 20 : 155;
+
+      const coords = pts.map((v, i) => {
+        const x = 50 + i * 65;
+        const y = 220 - (v / maxVal) * 190;
+        return `${x},${y}`;
+      });
+
+      const hours = ['00h','02h','04h','06h','08h','10h','12h','14h','16h','18h','20h','22h'];
+
+      svg.innerHTML = `
+        <rect x="45" y="${bandTop}" width="730" height="${Math.max(20, bandBot - bandTop)}" fill="rgba(52, 211, 153, 0.14)" />
+        <line x1="45" y1="30" x2="45" y2="220" stroke="#374151" />
+        <line x1="45" y1="220" x2="775" y2="220" stroke="#374151" />
+        <polyline fill="none" stroke="#34d399" stroke-width="3" points="${coords.join(' ')}" />
+        ${pts.map((v, i) => {
+          const x = 50 + i * 65;
+          const y = 220 - (v / maxVal) * 190;
+          return `
+            <circle cx="${x}" cy="${y}" r="4.5" fill="#10b981" stroke="#fff" stroke-width="1.5" />
+            <text x="${x}" y="${y - 10}" fill="#d1d5db" font-size="11" text-anchor="middle">${v}</text>
+            <text x="${x}" y="236" fill="#9ca3af" font-size="11" text-anchor="middle">${hours[i]}</text>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderActionsTable() {
+      document.getElementById('actions-table-body').innerHTML = state.actions.map(a => `
+        <tr>
+          <td>${a.ts}</td>
+          <td>${a.zone}</td>
+          <td>${a.actuator}</td>
+          <td><strong>${a.action}</strong></td>
+          <td><span class="badge ${a.origin === 'Automàtic' ? 'badge-ok' : 'badge-warn'}">${a.origin}</span></td>
+          <td>${a.user}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportMock(fmt) {
+      if (fmt === 'CSV') {
+        const csv = "zona,sensor,data_utc,valor\nZona 2,humitat_sol,2026-11-11T09:38:00Z,28\n";
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hivernacle_dades.csv';
+        a.click();
+      }
+      showToast(`Informe exportat en format ${fmt} correctament.`);
+    }
+
+    // CONFIGURACIÓ
+    function renderConfigSelect() {
+      const sel = document.getElementById('cfg-zone');
+      const current = sel.value || '1';
+      sel.innerHTML = state.zones.map(z => `<option value="${z.id}">${z.name} — ${z.species}</option>`).join('');
+      sel.value = current;
+      loadZoneConfig(current);
+
+      const editable = canWater();
+      document.getElementById('config-role-notice').classList.toggle('hidden', editable);
+      document.getElementById('cfg-save-btn').disabled = !editable;
+
+      document.getElementById('esp-sync-body').innerHTML = state.zones.map(z => `
+        <tr>
+          <td>ESP32-Z0${z.id}</td>
+          <td>${z.name}</td>
+          <td>${z.lastSeen}</td>
+          <td><span class="badge ${z.online ? 'badge-ok' : 'badge-offline'}">${z.online ? 'Sincronitzat' : 'Pendent'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function loadZoneConfig(id) {
+      const z = state.zones.find(x => x.id === parseInt(id, 10));
+      if (!z) return;
+      document.getElementById('cfg-species').value = z.species;
+      document.getElementById('cfg-min-soil').value = z.minSoil;
+      document.getElementById('cfg-max-soil').value = z.maxSoil;
+      document.getElementById('cfg-max-temp').value = z.maxTemp;
+      document.getElementById('cfg-error').classList.add('hidden');
+    }
+
+    function saveZoneConfig() {
+      const id = parseInt(document.getElementById('cfg-zone').value, 10);
+      const minS = parseInt(document.getElementById('cfg-min-soil').value, 10);
+      const maxS = parseInt(document.getElementById('cfg-max-soil').value, 10);
+      const maxT = parseInt(document.getElementById('cfg-max-temp').value, 10);
+      const err = document.getElementById('cfg-error');
+
+      if (minS >= maxS) {
+        err.textContent = 'Error de validació: la humitat mínima ha de ser inferior a la màxima.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      const z = state.zones.find(x => x.id === id);
+      z.species = document.getElementById('cfg-species').value;
+      z.minSoil = minS;
+      z.maxSoil = maxS;
+      z.maxTemp = maxT;
+      renderAll();
+      showToast(`Configuració de ${z.name} desada i enviada a l'ESP32`);
+    }
+
+    // USUARIS I ALERTES (CREAR, EDITAR, ELIMINAR)
+    function renderAlertsAndUsers() {
+      document.getElementById('alerts-table-body').innerHTML = state.alerts.map(al => `
+        <tr>
+          <td>${al.ts}</td>
+          <td>${al.zone}</td>
+          <td>${al.type}</td>
+          <td>${al.msg}</td>
+          <td>${al.smtp}</td>
+          <td><span class="badge ${al.status === 'Activa' ? 'badge-alert' : 'badge-ok'}">${al.status}</span></td>
+        </tr>
+      `).join('');
+
+      const activeUser = getActiveUser();
+      const isAdmin = activeUser.role === 'Administrador';
+      document.getElementById('admin-role-notice').classList.toggle('hidden', isAdmin);
+      document.getElementById('add-user-btn').disabled = !isAdmin;
+
+      document.getElementById('users-table-body').innerHTML = state.users.map(u => `
+        <tr>
+          <td><strong>${u.name}</strong> ${u.id === activeUser.id ? '<span class="badge badge-ok" style="margin-left:4px;">Tu</span>' : ''}</td>
+          <td>${u.email}</td>
+          <td>${u.role}</td>
+          <td><span class="badge badge-ok">Actiu</span></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" ${!isAdmin ? 'disabled' : ''} onclick="openUserModal(${u.id})">
+              Editar
+            </button>
+            <button class="btn btn-danger btn-sm" ${!isAdmin || u.id === activeUser.id ? 'disabled' : ''} onclick="deleteUser(${u.id})">
+              Eliminar (RGPD)
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openUserModal(userId = null) {
+      document.getElementById('new-user-error').classList.add('hidden');
+      if (userId) {
+        const u = state.users.find(x => x.id === userId);
+        document.getElementById('user-modal-title').textContent = '✏️ Editar usuari';
+        document.getElementById('user-modal-submit').textContent = 'Desar canvis';
+        document.getElementById('edit-user-id').value = u.id;
+        document.getElementById('new-user-name').value = u.name;
+        document.getElementById('new-user-email').value = u.email;
+        document.getElementById('new-user-role').value = u.role;
+      } else {
+        document.getElementById('user-modal-title').textContent = '👤 Nou usuari';
+        document.getElementById('user-modal-submit').textContent = 'Crear usuari';
+        document.getElementById('edit-user-id').value = '';
+        document.getElementById('new-user-name').value = '';
+        document.getElementById('new-user-email').value = '';
+        document.getElementById('new-user-role').value = 'Alumne';
+      }
+      document.getElementById('user-modal').classList.remove('hidden');
+    }
+
+    function saveUser() {
+      const editId = document.getElementById('edit-user-id').value;
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
+      const role = document.getElementById('new-user-role').value;
+      const err = document.getElementById('new-user-error');
+
+      if (!name || !email) {
+        err.textContent = 'Cal omplir el nom i el correu.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const duplicate = state.users.some(u => u.email.toLowerCase() === email && String(u.id) !== String(editId));
+      if (duplicate) {
+        err.textContent = 'Aquest correu ja existeix al sistema. No s\'ha pogut desar.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      if (editId) {
+        const u = state.users.find(x => String(x.id) === String(editId));
+        u.name = name;
+        u.email = email;
+        u.role = role;
+        showToast(`Usuari ${name} actualitzat`);
+      } else {
+        state.users.push({ id: Date.now(), name, email, role, active: true });
+        showToast(`Usuari ${name} creat correctament`);
+      }
+
+      closeModal('user-modal');
+      renderAll();
+    }
+
+    function deleteUser(id) {
+      state.users = state.users.filter(u => u.id !== id);
+      renderAll();
+      showToast('Usuari i dades personals eliminats (RGPD)');
+    }
+
+    // APP MÒBIL (DAM)
+    function renderMobileList() {
+      const container = document.getElementById('m-zones-list');
+      container.innerHTML = state.zones.map(z => {
+        const soilBad = z.soil < z.minSoil || z.soil > z.maxSoil;
+        const cls = !z.online ? 'offline' : soilBad ? 'alert' : 'ok';
+        const statusTxt = !z.online ? 'Sense dades' : soilBad ? '⚠ Alerta humitat' : '✓ Correcte';
+        return `
+          <div class="m-zone-item ${cls}" onclick="openMobileZone(${z.id})">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:14px; color:var(--green-900);">${z.name}</strong>
+              <span style="font-size:11px; font-weight:700; color:${!z.online ? 'var(--offline)' : soilBad ? 'var(--danger)' : 'var(--green-800)'}">${statusTxt}</span>
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">${z.species}</div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
+              <span>💧 ${z.online ? z.soil + '%' : '--'}</span>
+              <span>🌡 ${z.online ? z.temp.toFixed(1) + '°C' : '--'}</span>
+              <span>Reg: ${z.valve ? 'ON' : 'OFF'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openMobileZone(id) {
+      state.selectedMobileZoneId = id;
+      showMobileScreen('detail');
+      renderMobileDetail(id);
+    }
+
+    function renderMobileDetail(id) {
+      const z = state.zones.find(x => x.id === id);
+      const box = document.getElementById('m-screen-detail');
+      document.getElementById('m-title').textContent = z.name;
+
+      box.innerHTML = `
+        <div style="background:#fff; padding:14px; border-radius:12px; border:1px solid var(--border);">
+          <div style="font-size:12px; color:var(--muted);">Espècie</div>
+          <div style="font-weight:700; color:var(--green-900); margin-bottom:10px;">${z.species}</div>
+          <div class="metrics-row">
+            <div class="metric-box ${z.soil < z.minSoil ? 'bad' : ''}">
+              <div class="metric-label">Sòl</div>
+              <div class="metric-val">${z.online ? z.soil + '%' : '--'}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Temp</div>
+              <div class="metric-val">${z.online ? z.temp.toFixed(1) + '°' : '--'}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Aire</div>
+              <div class="metric-val">${z.online ? z.air + '%' : '--'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#fff; padding:14px; border-radius:12px; border:1px solid var(--border); font-size:13px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span>Electrovàlvula:</span>
+            <strong>${z.valve ? 'OBERTA (Regant)' : 'TANCADA'}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span>Ventilador:</span>
+            <strong>${z.fan ? 'ENCÈS' : 'ATURAT'}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>Última lectura:</span>
+            <span>${z.lastSeen}</span>
+          </div>
+        </div>
+
+        ${canWater()
+          ? `<button class="btn btn-primary" style="width:100%; padding:13px;" onclick="openWaterModal(${z.id})">
+               💧 ${z.valve ? 'Aturar / Ajustar reg manual' : 'Activar reg manual'}
+             </button>`
+          : `<div class="alert-box alert-info" style="margin:0;">El rol Alumne només té permís de consulta.</div>`
+        }
+      `;
+    }
+
+    function showMobileScreen(scr) {
+      document.getElementById('m-screen-login').classList.toggle('hidden', scr !== 'login');
+      document.getElementById('m-screen-list').classList.toggle('hidden', scr !== 'list');
+      document.getElementById('m-screen-detail').classList.toggle('hidden', scr !== 'detail');
+      document.getElementById('m-back-btn').classList.toggle('hidden', scr !== 'detail');
+      if (scr !== 'detail') document.getElementById('m-title').textContent = 'Hivernacle App';
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.borderLeftColor = isError ? '#ef4444' : '#34d399';
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
